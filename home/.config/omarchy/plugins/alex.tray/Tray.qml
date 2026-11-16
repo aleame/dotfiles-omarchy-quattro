@@ -26,6 +26,7 @@ BarWidget {
   readonly property var allItems: bucket("all")
   readonly property int drawerCount: drawerItems.length
   readonly property int trayItemExtent: Style.bar.iconSlot
+  readonly property int trayIconSize: 16 // Personal change, see TrayIcon below
   readonly property int trayItemGap: 0
   readonly property int trayJoinGap: 0
   // Bar widgets dragged into the tray section sit in the drawer after the
@@ -884,11 +885,13 @@ BarWidget {
       root.openTrayMenu(trayItemRoot.modelData, trayItemRoot, mouse)
     }
 
+    // Personal change: tray icons at 16 px instead of the bar's 12 px icon
+    // size, which was too small for app icons. Still within the 27 px slot.
     TrayIcon {
       x: Math.round((parent.width - width) / 2)
       y: Math.round((parent.height - height) / 2)
-      width: Style.bar.iconSize
-      height: Style.bar.iconSize
+      width: root.trayIconSize
+      height: root.trayIconSize
       icon: trayItemRoot.modelData.icon
     }
 

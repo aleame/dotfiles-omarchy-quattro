@@ -44,7 +44,29 @@ cpu() {
   degrees=$(temp "$(hwmon k10temp)" Tctl)
   model=$(sed -n 's/^model name[[:space:]]*: //p;T;q' /proc/cpuinfo)
 
-  print "CPU ${usage}% ${degrees}°C" "${model}\\nUsage: ${usage}%\\nTemperature: ${degrees}°C" "$(at_least "$degrees" 85)"
+  print "CPU ${usage}% ${degrees}°C" "${model}\\nUsage: ${usage}%\\nTemperature: ${degrees}°C" "$(at_least "$degrees" 85) lightblue"
+}
+
+# The card's name from the PCI database, for the GPU tooltip: the board
+# maker and model when lspci knows them (e.g. "ASRock RX 6700 XT Challenger D
+# OC"), otherwise the chip family. Empty when lspci is missing.
+gpu_name() {
+  local addr vendor="" device="" sdevice="" key value
+  addr=$(basename "$(readlink -f "$1/device")")
+  while IFS=$'\t' read -r key value; do
+    case $key in
+      SVendor:) vendor=$value ;;
+      SDevice:) sdevice=$value ;;
+      Device:) device=$value ;;
+    esac
+  done < <(lspci -vmm -s "$addr" 2>/dev/null)
+  vendor=${vendor%% Incorporation*}; vendor=${vendor%%, Inc.*}; vendor=${vendor%% Corporation*}; vendor=${vendor%% Co., Ltd.*}
+  if [[ -n $sdevice ]]; then
+    echo "${vendor:+$vendor }$sdevice"
+  else
+    # Device looks like "Navi 22 [Radeon RX 6700/6700 XT/...]".
+    echo "$device"
+  fi
 }
 
 gpu() {
@@ -57,7 +79,11 @@ gpu() {
     vram="\\nVideo memory used: $(( $(<"$dir/device/mem_info_vram_used") / 1048576 )) of $(( $(<"$dir/device/mem_info_vram_total") / 1048576 )) MiB"
   fi
 
-  print "GPU ${usage}% ${edge}°C" "Usage: ${usage}%\\nEdge: ${edge}°C\\nJunction: ${junction}°C\\nVideo memory temperature: ${mem}°C${vram}" "$(at_least "$edge" 85)"
+  local name
+  name=$(gpu_name "$dir")
+  name=${name//\\/}; name=${name//\"/}
+
+  print "GPU ${usage}% ${edge}°C" "${name:+${name}\\n}Usage: ${usage}%\\nEdge: ${edge}°C\\nJunction: ${junction}°C\\nVideo memory temperature: ${mem}°C${vram}" "$(at_least "$edge" 85) lightblue"
 }
 
 ram() {

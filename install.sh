@@ -59,6 +59,26 @@ clone_if_missing https://github.com/zsh-users/zsh-autosuggestions "$HOME/.zsh/zs
 clone_if_missing https://github.com/zsh-users/zsh-completions.git "$HOME/.zsh/zsh-completions"
 clone_if_missing https://github.com/zsh-users/zsh-syntax-highlighting.git "$HOME/.zsh/zsh-syntax-highlighting"
 clone_if_missing https://github.com/romkatv/powerlevel10k.git "$HOME/powerlevel10k"
+
+# Third-party bar widget used by shell.json: upload/download speed (MIT).
+clone_if_missing https://github.com/brightwalker25/omarchy-net-speed.git \
+  "$HOME/.config/omarchy/plugins/brightwalker25.net-speed"
+chmod +x "$HOME/.config/omarchy/plugins/alex.workspaces/hooks/claude-hook"
+
+# Third-party clock and calendar (MIT), pinned and patched: zones hidden,
+# bigger event dots, smaller date header, narrower popup.
+# Calendar feeds are private and not included: add them from the clock's
+# popup (gear > Calendars); they are saved to ~/.config/omarchy/calendars.json.
+clock_dir="$HOME/.config/omarchy/plugins/angelv.clock"
+if [[ ! -d $clock_dir ]]; then
+  git clone https://github.com/angel-ventura/omarchy-clock-zones-calendar.git "$clock_dir"
+  git -C "$clock_dir" checkout -q 8d4a2a8463ebbdbbf01cf55ec9ddf20714941a77
+fi
+if git -C "$clock_dir" apply --check "$(dirname "$src")/patches/angelv.clock.patch" 2>/dev/null; then
+  git -C "$clock_dir" apply "$(dirname "$src")/patches/angelv.clock.patch"
+fi
+omarchy font set "JetBrainsMono Nerd Font" >/dev/null || true
+
 [[ -f $HOME/.zshrc.secrets ]] || echo "Note: create ~/.zshrc.secrets for private exports (BrowserStack credentials)."
 
 # Notification sound, played for Omarchy notifications.

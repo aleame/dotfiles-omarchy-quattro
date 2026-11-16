@@ -1,0 +1,27 @@
+#!/usr/bin/env bash
+# Tells the alex.workspaces bar widget what a Claude Code session is doing,
+# so the workspace's Claude icon gets a badge. Run by Claude Code hooks
+# (~/.claude/settings.json):  claude-hook working|waiting|done|end
+# Modelled on tornikegomareli.spaces' hooks/claude-hook (MIT).
+
+state="$1"
+[[ $state =~ ^(working|waiting|done|end)$ ]] || exit 0
+
+# Claude Code passes the hook event as JSON on stdin; only its session id is used.
+session=$(jq -r '.session_id // empty' 2>/dev/null)
+[[ $session =~ ^[A-Za-z0-9_-]{1,80}$ ]] || session="pid$PPID"
+
+# Claude's process and its ancestors. The widget finds the terminal window
+# among them. The first one is Claude itself, used to drop badges of a
+# session that died without saying "end".
+pids=""
+pid=$PPID
+while [[ $pid -gt 1 && -r /proc/$pid/stat ]]; do
+  pids+="${pids:+,}$pid"
+  stat=$(</proc/$pid/stat)
+  stat=${stat##*) }
+  pid=$(cut -d' ' -f2 <<<"$stat")
+done
+
+omarchy-shell -q alex.workspaces agent "$session" "$state" "$pids" >/dev/null 2>&1 &
+exit 0

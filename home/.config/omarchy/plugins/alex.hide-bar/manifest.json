@@ -1,0 +1,21 @@
+{
+  "schemaVersion": 1,
+  "id": "alex.hide-bar",
+  "name": "Hide Bar On Screens",
+  "version": "1.0.0",
+  "author": "alex",
+  "description": "Keeps the stock bar off the listed monitors (DP-3 by default)",
+  "kinds": [
+    "bar-widget"
+  ],
+  "entryPoints": {
+    "barWidget": "BarWidget.qml"
+  },
+  "barWidget": {
+    "displayName": "Hide Bar On Screens",
+    "description": "Invisible widget that parks the bar off-screen on the listed monitors",
+    "category": "System",
+    "allowMultiple": false,
+    "defaultSection": "right"
+  }
+}

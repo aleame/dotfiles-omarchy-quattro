@@ -78,17 +78,32 @@ BarWidget {
   // Each wttr.in code is drawn with the glyph Model.iconForCode picks, so the
   // glyph says which kind it is.
   readonly property var iconKinds: [
-    { codes: [113], day: "yellow", night: "bright_magenta" },             // clear
-    { codes: [116], day: "bright_yellow", night: "magenta" },              // partly cloudy
-    { codes: [119], day: "light_foreground", night: "light_foreground" }, // cloudy
-    { codes: [143], day: "dark_foreground", night: "dark_foreground" },   // fog
-    { codes: [176], day: "bright_cyan", night: "bright_cyan" },           // showers
-    { codes: [179], day: "bright_foreground", night: "bright_foreground" }, // light snow
-    { codes: [182], day: "cyan", night: "cyan" },                         // sleet
-    { codes: [200], day: "bright_yellow", night: "bright_yellow" },       // thunder
-    { codes: [266], day: "blue", night: "blue" },                         // rain
-    { codes: [329], day: "bright_foreground", night: "bright_foreground" } // snow
+    { codes: [113], day: "yellow", night: "bright_magenta", dayEmoji: "☀️", nightEmoji: "🌙" },       // clear
+    { codes: [116], day: "bright_yellow", night: "magenta", dayEmoji: "⛅", nightEmoji: "☁️" },        // partly cloudy
+    { codes: [119], day: "light_foreground", night: "light_foreground", dayEmoji: "☁️", nightEmoji: "☁️" }, // cloudy
+    { codes: [143], day: "dark_foreground", night: "dark_foreground", dayEmoji: "🌫️", nightEmoji: "🌫️" },  // fog
+    { codes: [176], day: "bright_cyan", night: "bright_cyan", dayEmoji: "🌦️", nightEmoji: "🌧️" },     // showers
+    { codes: [179], day: "bright_foreground", night: "bright_foreground", dayEmoji: "🌨️", nightEmoji: "🌨️" }, // light snow
+    { codes: [182], day: "cyan", night: "cyan", dayEmoji: "🌨️", nightEmoji: "🌨️" },                   // sleet
+    { codes: [200], day: "bright_yellow", night: "bright_yellow", dayEmoji: "⛈️", nightEmoji: "⛈️" },   // thunder
+    { codes: [266], day: "blue", night: "blue", dayEmoji: "🌧️", nightEmoji: "🌧️" },                    // rain
+    { codes: [329], day: "bright_foreground", night: "bright_foreground", dayEmoji: "❄️", nightEmoji: "❄️" } // snow
   ]
+
+  // Personal change: the bar shows an emoji for the weather instead of the
+  // glyph. The glyph Model.iconForCode picks still says which kind it is
+  // (and day or night); the forecast panel keeps its glyphs.
+  readonly property int emojiSize: 15
+
+  function emojiFor(glyph) {
+    if (!glyph) return ""
+    for (var i = 0; i < root.iconKinds.length; i++) {
+      var kind = root.iconKinds[i]
+      if (Model.iconForCode(kind.codes[0], false) === glyph) return kind.dayEmoji
+      if (Model.iconForCode(kind.codes[0], true) === glyph) return kind.nightEmoji
+    }
+    return glyph
+  }
   property var themeColors: ({})
 
   function readTheme(text) {
@@ -148,8 +163,18 @@ BarWidget {
     anchors.top: parent.top
     anchors.bottom: parent.bottom
     bar: root.bar
-    text: panelLoader.item ? panelLoader.item.label : ""
-    foreground: root.iconColor(text)
+    readonly property string glyph: panelLoader.item ? panelLoader.item.label : ""
+    // The button keeps the glyph for its size and clicks but draws it clear;
+    // the emoji on top is sized freely (the button fixes icons at bar size).
+    text: glyph
+    foreground: "transparent"
+
+    Text {
+      anchors.centerIn: parent
+      text: root.emojiFor(button.glyph)
+      textFormat: Text.PlainText
+      font.pixelSize: root.emojiSize
+    }
     slotSize: Style.bar.statusSlot
     // Tooltip suppressed because the panel is the detail view.
     tooltipText: ""

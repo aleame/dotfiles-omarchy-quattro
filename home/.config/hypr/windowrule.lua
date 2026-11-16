@@ -94,3 +94,11 @@ hl.window_rule({
   size  = { 1420, 820 },
 })
 hl.window_rule({ match = { class = "fdm" }, float = true, size = { 1420, 800 }, opacity = "0.9" })
+--------------------------------------------------------------------------------
+-- Glassy bar without glassy apps
+--------------------------------------------------------------------------------
+-- The Glassy bar background (omarchy bar background glassy) turns on Hyprland's
+-- blur for everything, so every see-through app got frosted too. Keep blur
+-- for the bar (a layer, not a window) but never for app windows.
+-- Delete this to get frosted windows again (e.g. with Omarchy's Glassy windows).
+hl.window_rule({ match = { class = ".*" }, no_blur = true })

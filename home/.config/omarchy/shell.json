@@ -1,21 +1,18 @@
 {
   "bar": {
     "background": "opaque",
-    "id": "alex.bar",
     "layout": {
       "center": [],
       "centerBegin": [
         {
-          "format": "ddd d MMM HH:mm",
-          "formatAlt": "d MMMM 'W'ww yyyy",
-          "id": "alex.clock",
-          "verticalFormat": "HH\n—\nmm"
-        },
-        {
-          "id": "alex.weather"
+          "id": "angelv.clock",
+          "format": "ddd d MMM HH:mm"
         }
       ],
       "centerEnd": [
+        {
+          "id": "alex.weather"
+        },
         {
           "id": "omarchy.system-update"
         }
@@ -26,10 +23,6 @@
         },
         {
           "id": "alex.workspaces"
-        },
-        {
-          "id": "taskbar",
-          "type": "qml"
         },
         {
           "id": "omarchy.indicators",
@@ -47,39 +40,37 @@
           "type": "qml"
         },
         {
-          "id": "omarchy.tray"
+          "hidden": [
+            "nm-applet"
+          ],
+          "id": "alex.tray"
+        },
+        {
+          "id": "alex.hide-bar"
+        },
+        {
+          "id": "brightwalker25.net-speed"
         },
         {
           "id": "omarchy.keyboard-layout"
         },
         {
-          "exec": "~/.config/omarchy/bar/scripts/system-stat gpu",
           "id": "gpu",
-          "interval": 3,
-          "onClick": "missioncenter",
-          "type": "command"
+          "type": "qml"
         },
         {
-          "exec": "~/.config/omarchy/bar/scripts/system-stat cpu",
           "id": "cpu",
-          "interval": 5,
-          "onClick": "omarchy-launch-or-focus-tui btop",
-          "type": "command"
+          "type": "qml"
         },
         {
-          "exec": "~/.config/omarchy/bar/scripts/system-stat ram",
           "id": "ram",
-          "interval": 5,
-          "type": "command"
-        },
-        {
-          "id": "omarchy.agents"
+          "type": "qml"
         },
         {
           "id": "omarchy.bluetooth"
         },
         {
-          "id": "omarchy.network"
+          "id": "alex.network"
         },
         {
           "id": "omarchy.audio"
@@ -88,14 +79,13 @@
           "id": "omarchy.monitor"
         },
         {
+          "id": "omarchy.agents"
+        },
+        {
           "id": "omarchy.power"
         }
       ],
-      "tray": [
-        {
-          "id": "superwhisper.panel"
-        }
-      ]
+      "tray": []
     },
     "position": "top"
   },

@@ -108,13 +108,36 @@ Item {
     onTriggered: cava.running = true
   }
 
-  // A lighter panel behind the bars.
+  // A lighter panel behind the bars, only on an opaque bar. On a glassy or
+  // transparent bar it would be the one solid block, so it is left out.
+  // The bar hands widgets `transparent` but not `glassy`, so the background
+  // setting is read from shell.json (opaque / glassy / none).
+  property string barBackground: "opaque"
+  readonly property bool solidBar: root.barBackground === "opaque" && !(root.bar && root.bar.transparent)
+
+  FileView {
+    path: Quickshell.env("HOME") + "/.config/omarchy/shell.json"
+    watchChanges: true
+    printErrors: false
+    onFileChanged: reload()
+    onLoaded: {
+      try {
+        var config = JSON.parse(text())
+        var look = config && config.bar ? config.bar.background : ""
+        root.barBackground = (look === "glassy" || look === "none") ? look : "opaque"
+      } catch (e) {
+        // Half-written file: keep the last value; the next change re-reads it.
+      }
+    }
+  }
+
   Rectangle {
     anchors.centerIn: parent
     width: row.width + 10
     height: root.maxLevel + 8
     radius: 4
     color: root.backdrop
+    visible: root.solidBar
   }
 
   Row {

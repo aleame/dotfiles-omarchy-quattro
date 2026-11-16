@@ -1,0 +1,88 @@
+diff --git a/Panel.qml b/Panel.qml
+index ffe5c39..d8b5d75 100644
+--- a/Panel.qml
++++ b/Panel.qml
+@@ -729,7 +729,8 @@ Panel {
+     open: root.opened
+     centerOnBar: true
+     focusTarget: keyCatcher
+-    contentWidth: panel.fittedContentWidth(Style.space(560))
++    // alex: was Style.space(560); now hugs the grid with a small margin each side.
++    contentWidth: panel.fittedContentWidth(gridColumn.width + panel.padding * 2 + Style.space(20))
+     contentHeight: panel.fittedContentHeight(calendarColumn.implicitHeight)
+ 
+     PanelKeyCatcher {
+@@ -792,7 +793,7 @@ Panel {
+             Row {
+               id: heroRow
+               anchors.horizontalCenter: parent.horizontalCenter
+-              spacing: Style.space(22)
++              spacing: Style.space(14)
+ 
+               Text {
+                 // Baseline-aligned, not center-aligned: "July 26" carries a
+@@ -807,7 +808,7 @@ Panel {
+                 // Decorative, and deliberately outside the Style.font.*
+                 // scale. Sized so the glyph reads at the cap height of the
+                 // date beside it rather than towering over it.
+-                font.pixelSize: 48
++                font.pixelSize: 32  // alex: was 48
+               }
+ 
+               Text {
+@@ -818,7 +819,7 @@ Panel {
+                   ? Style.hoverStateColor(root.contentForeground, Color.accent)
+                   : root.contentForeground
+                 font.family: root.contentFontFamily
+-                font.pixelSize: 52
++                font.pixelSize: 34  // alex: was 52
+                 font.bold: true
+               }
+             }
+@@ -1043,7 +1044,7 @@ Panel {
+                         // Nudged up off centre only when there are dots to
+                         // make room for, so an empty month is unchanged.
+                         anchors.verticalCenter: parent.verticalCenter
+-                        anchors.verticalCenterOffset: dayCell.dayEvents.length > 0 ? -Style.space(3) : 0
++                        anchors.verticalCenterOffset: dayCell.dayEvents.length > 0 ? -Style.space(5) : 0
+                         text: modelData.day
+                         color: modelData.inMonth
+                           ? (modelData.weekend ? Qt.darker(root.contentForeground, 1.45) : root.contentForeground)
+@@ -1067,8 +1068,9 @@ Panel {
+ 
+                           Rectangle {
+                             required property var modelData
+-                            width: Style.space(4)
+-                            height: Style.space(4)
++                            // Bigger than upstream's 4 (alex).
++                            width: Style.space(7)
++                            height: Style.space(7)
+                             radius: width / 2
+                             color: modelData
+                             // Days either side of the month read as context,
+@@ -1447,9 +1449,11 @@ Panel {
+           // ---- Zones. Collapsed by default: opening the clock is almost
+           //      always a glance at the calendar, and a converter nobody
+           //      asked for would push the grid down every single time.
++          // Hidden by alex: the zones section is not wanted. Set to true to bring it back.
+           Item {
++            visible: false
+             width: parent.width
+-            height: zoneColumn.y + zoneColumn.height
++            height: visible ? zoneColumn.y + zoneColumn.height : 0
+ 
+             // One glyph's advance. The bar font is monospace, so this is the
+             // width of every character, and a column of N characters is
+diff --git a/SettingsWindow.qml b/SettingsWindow.qml
+index 1c2c58c..d4dbe2e 100644
+--- a/SettingsWindow.qml
++++ b/SettingsWindow.qml
+@@ -718,6 +718,8 @@ Item {
+           onClicked: { root.commitFocusedEdit(); root.tab = "calendars" }
+         }
+         Button {
++          // Hidden by alex: the zones feature is not wanted.
++          visible: false
+           text: "Zones"
+           bordered: true
+           selected: root.tab === "zones"

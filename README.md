@@ -56,7 +56,10 @@ Files under `home/` mirror their place in `$HOME`.
 - ℹ️ FastFetch (`.config/fastfetch/`)
 - 🔊 CAVA (`.config/cava/`)
 - 🔍 App launcher wrapper (`.local/bin/omarchy-launch-walker`)
-- 🔤 Bar font (`.local/share/fonts/`)
+- 🔤 JetBrainsMono Nerd Font Bar (`.local/share/fonts/`), a renamed
+  JetBrainsMono Nerd Font Bold, not used by the current bar
+- 🔤 System monospace font (and so the bar): JetBrainsMono Nerd Font, set by
+  `install.sh` with `omarchy font set`
 
 ## Monitors and Workspaces 🗂️
 
@@ -77,19 +80,54 @@ Assumes two monitors, **DP-1** and **DP-3**. Change the names in
 
 Configured in `omarchy/shell.json` and the plugins next to it.
 
-- 🙈 Hidden on DP-3. Opaque, no double-click transparency, JetBrainsMono Nerd
-  Font Bold (`.local/share/fonts`, renamed family "JetBrainsMono Nerd Font Bar").
+Omarchy's stock bar with an **opaque** background, plus these widgets:
+
+- 🙈 `alex.hide-bar`: an invisible widget that parks the bar off-screen on DP-3
+  (list of monitors in its `hideOn` setting).
 - 🗃️ `alex.workspaces`: DP-1 shows 1–9 plus a 0 button; clicking the current
-  workspace does nothing (no layout cycling).
-- 📌 `bar/modules/taskbar.qml`: open apps on this monitor, click to focus,
-  middle-click to close.
-- 📅 `alex.clock`: calendar popup; click a day to see its Evolution Data Server
-  events (`bar/scripts/calendar-events`).
-- 🌤️ `alex.weather`: icon and temperature, each colored from the theme.
-- 🎵 `bar/modules/cava.qml`: colored Cava visualizer on a lighter panel; click to
-  play/pause, scroll for volume.
-- 📈 GPU / CPU / RAM stats from `bar/scripts/system-stat`.
+  workspace does nothing (no layout cycling). Each workspace shows the icons of
+  its apps; a terminal shows the CLI app running in it (Claude Code, Codex,
+  Grok, opencode, Antigravity, Neovim, Helix, Copilot, Qwen, Ollama). Add more
+  in `cliApps`; logos are in `assets/`. Numbers are 14 px; the active
+  workspace gets a full-height light background with 3 px rounded corners.
+- 🤖 Claude Code badges on the workspace icon: a pulsing dot while working, `!`
+  when waiting for you, `✓` when done. They come from
+  `alex.workspaces/hooks/claude-hook` (see below).
+- 📅 `angelv.clock`: clock with a month calendar and read-only iCal sync
+  (third-party, cloned and patched by `install.sh` from
+  `patches/angelv.clock.patch`: time zones hidden, bigger event dots, smaller
+  date header, narrower popup). Calendar links are private and not included:
+  add yours from the popup (gear › Calendars). `alex.clock`, the previous
+  clock, is kept but not on the bar.
+- 🌤️ `alex.weather`: emoji weather icon and temperature colored from the theme.
+- 🎵 `bar/modules/cava.qml`: colored Cava visualizer; its panel only shows with
+  an opaque bar. Click to play/pause, scroll for volume.
+- 📈 `bar/modules/{gpu,cpu,ram}.qml`: stats from `bar/scripts/system-stat` in
+  theme colors (bright magenta, blue, bright green), with tooltips. The GPU
+  tooltip names the card.
+- 🌐 `brightwalker25.net-speed`: upload/download speed (third-party, cloned by
+  `install.sh`).
+- 🔌 `alex.network`: left click opens Omarchy's network panel; right click shows
+  nm-applet's menu. nm-applet's own tray icon is hidden.
+- 🧺 `alex.tray`: the tray with 16 px icons.
 - 🚦 Indicators trimmed to screen recording, remote session, DND and stay awake.
+- 🪟 `hypr/windowrule.lua` turns off blur for app windows, so the glassy bar
+  doesn't frost transparent apps.
+
+### Claude Code hooks 🤖
+
+The badges need these hooks in `~/.claude/settings.json` (not part of the
+dotfiles, add them by hand):
+
+```json
+"hooks": {
+  "UserPromptSubmit": [{ "hooks": [{ "type": "command", "command": "~/.config/omarchy/plugins/alex.workspaces/hooks/claude-hook working", "async": true }] }],
+  "PostToolUse": [{ "hooks": [{ "type": "command", "command": "~/.config/omarchy/plugins/alex.workspaces/hooks/claude-hook working", "async": true }] }],
+  "Notification": [{ "hooks": [{ "type": "command", "command": "~/.config/omarchy/plugins/alex.workspaces/hooks/claude-hook waiting", "async": true }] }],
+  "Stop": [{ "hooks": [{ "type": "command", "command": "~/.config/omarchy/plugins/alex.workspaces/hooks/claude-hook done", "async": true }] }],
+  "SessionEnd": [{ "hooks": [{ "type": "command", "command": "~/.config/omarchy/plugins/alex.workspaces/hooks/claude-hook end", "async": true }] }]
+}
+```
 
 ## Other Details 📝
 
